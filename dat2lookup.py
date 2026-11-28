@@ -63,16 +63,23 @@ document.querySelectorAll('button.copy').forEach(button => {
 def load_entries(dat_path: Path) -> list[dict[str, str]]:
     root = ET.parse(dat_path).getroot()
     entries: list[dict[str, str]] = []
+    skipped = 0
     for game in root.findall(".//game"):
         rom = game.find("rom")
         if rom is None:
             continue
+        sha1 = rom.get("sha1", "").strip()
+        if not sha1:
+            skipped += 1
+            continue
         entries.append(
             {
                 "name": game.get("name", ""),
-                "sha1": rom.get("sha1", ""),
+                "sha1": sha1,
             }
         )
+    if skipped:
+        print(f"Skipped {skipped} game(s) whose rom has no sha1", file=sys.stderr)
     return entries
 
 
