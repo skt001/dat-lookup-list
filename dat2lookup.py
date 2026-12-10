@@ -67,6 +67,7 @@ def load_entries(dat_path: Path) -> list[dict[str, str]]:
     for game in root.findall(".//game"):
         rom = game.find("rom")
         if rom is None:
+            skipped += 1
             continue
         sha1 = rom.get("sha1", "").strip()
         if not sha1:
@@ -79,7 +80,7 @@ def load_entries(dat_path: Path) -> list[dict[str, str]]:
             }
         )
     if skipped:
-        print(f"Skipped {skipped} game(s) whose rom has no sha1", file=sys.stderr)
+        print(f"Skipped {skipped} game(s) without a usable rom sha1", file=sys.stderr)
     return entries
 
 
